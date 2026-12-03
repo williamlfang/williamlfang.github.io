@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html itemscope itemtype="http://schema.org/WebPage" lang="zh-CN">
+  <head>
+    
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+    <meta name="robots" content="noodp" />
+    <title>Neovim froze in Insert mode waiting for tmux list-panes - William</title><meta name="author" content="william">
+<meta name="author-link" content="">
+<meta name="description" content="On a remote machine, Neovim stopped responding when I entered Insert mode inside tmux. I was running Neovim 0.10.2 with LazyVim, nvim-cmp, and cmp-tmux, which suggests words from other tmux panes.
+The frozen editor was waiting for tmux list-panes. Removing just cmp-tmux fixed the freeze. The other completion sources stayed enabled." /><meta name="keywords" content='nvim, tmux, nvim-cmp, LazyVim, debugging' /><meta itemprop="name" content="Neovim froze in Insert mode waiting for tmux list-panes">
+<meta itemprop="description" content="On a remote machine, Neovim stopped responding when I entered Insert mode inside tmux. I was running Neovim 0.10.2 with LazyVim, nvim-cmp, and cmp-tmux, which suggests words from other tmux panes.
+The frozen editor was waiting for tmux list-panes. Removing just cmp-tmux fixed the freeze. The other completion sources stayed enabled."><meta itemprop="datePublished" content="2026-11-25T15:32:59+08:00" />
+<meta itemprop="dateModified" content="2026-11-25T15:32:59+08:00" />
+<meta itemprop="wordCount" content="633"><meta itemprop="image" content="https://williamlfang.github.io/2026-11-25-nvim-insert-mode-cmp-tmux/featured-image.png" />
+<meta itemprop="keywords" content="nvim,tmux,nvim-cmp,LazyVim,debugging," /><meta property="og:title" content="Neovim froze in Insert mode waiting for tmux list-panes" />
+<meta property="og:description" content="On a remote machine, Neovim stopped responding when I entered Insert mode inside tmux. I was running Neovim 0.10.2 with LazyVim, nvim-cmp, and cmp-tmux, which suggests words from other tmux panes.
+The frozen editor was waiting for tmux list-panes. Removing just cmp-tmux fixed the freeze. The other completion sources stayed enabled." />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://williamlfang.github.io/2026-11-25-nvim-insert-mode-cmp-tmux/" /><meta property="og:image" content="https://williamlfang.github.io/2026-11-25-nvim-insert-mode-cmp-tmux/featured-image.png" /><meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2026-11-25T15:32:59+08:00" />
+<meta property="article:modified_time" content="2026-11-25T15:32:59+08:00" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://williamlfang.github.io/2026-11-25-nvim-insert-mode-cmp-tmux/featured-image.png" /><meta name="twitter:title" content="Neovim froze in Insert mode waiting for tmux list-panes"/>
+<meta name="twitter:description" content="On a remote machine, Neovim stopped responding when I entered Insert mode inside tmux. I was running Neovim 0.10.2 with LazyVim, nvim-cmp, and cmp-tmux, which suggests words from other tmux panes.
+The frozen editor was waiting for tmux list-panes. Removing just cmp-tmux fixed the freeze. The other completion sources stayed enabled."/>
+<meta name="application-name" content="FixIt">
+<meta name="apple-mobile-web-app-title" content="FixIt"><meta name="theme-color" data-light="#f8f8f8" data-dark="#252627" content="#f8f8f8"><meta name="msapplication-TileColor" content="#da532c"><link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5"><link rel="manifest" href="/site.webmanifest"><link rel="canonical" href="https://williamlfang.github.io/2026-11-25-nvim-insert-mode-cmp-tmux/" /><link rel="prev" href="https://williamlfang.github.io/2026-11-14-tmux-ssh-auto-prefix/" /><link rel="next" href="https://williamlfang.github.io/2026-12-03-alacritty-fcitx-xim-keyboard-freeze/" /><link rel="stylesheet" href="/css/style.min.css"><link rel="preload" href="/lib/fontawesome-free/all.min.css" as="style" onload="this.removeAttribute('onload');this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="/lib/fontawesome-free/all.min.css"></noscript><link rel="preload" href="/lib/animate/animate.min.css" as="style" onload="this.removeAttribute('onload');this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="/lib/animate/animate.min.css"></noscript><script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Neovim froze in Insert mode waiting for tmux list-panes",
+    "inLanguage": "zh-CN",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https:\/\/williamlfang.github.io\/2026-11-25-nvim-insert-mode-cmp-tmux\/"
+    },"image": [{
+              "@type": "ImageObject",
+              "url": "https:\/\/williamlfang.github.io\/2026-11-25-nvim-insert-mode-cmp-tmux\/featured-image.png",
+              "width":  919 ,
+              "height":  176 
+            }],"genre": "posts","keywords": "nvim, tmux, nvim-cmp, LazyVim, debugging","wordcount":  633 ,
+    "url": "https:\/\/williamlfang.github.io\/2026-11-25-nvim-insert-mode-cmp-tmux\/","datePublished": "2026-11-25T15:32:59+08:00","dateModified": "2026-11-25T15:32:59+08:00","publisher": {
+      "@type": "Organization",
+      "name": ""},"author": {
+        "@type": "Person",
+        "name": "william"
+      },"description": ""
+  }
+  </script></head>
+  <body data-header-desktop="sticky" data-header-mobile="auto"><script>(window.localStorage?.getItem('theme') ? localStorage.getItem('theme') === 'dark' : ('auto' === 'auto' ? window.matchMedia('(prefers-color-scheme: dark)').matches : 'auto' === 'dark')) && document.body.setAttribute('data-theme', 'dark');</script><div class="wrapper" data-page-style="normal"><header class="desktop animate__faster" id="header-desktop">
+  <div class="header-wrapper">
+    <div class="header-title">
+      <a href="/" title="William"><img loading="lazy" src="/images/wuya-logo.png" alt="William" data-title="William" class="logo" style="background: url(/images/loading.min.svg) no-repeat center;" onload="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}this.dataset.lazyloaded='';" onerror="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}"/><span class="header-title-text">William</span></a><span class="header-subtitle"></span></div>
+    <nav>
+      <ul class="menu"><li class="menu-item">
+              <a
+                class="menu-link"
+                href="/posts/"
+                
+                
+              ><i class="fa-regular fa-newspaper fa-fw fa-sm" aria-hidden="true"></i> 文章</a></li><li class="menu-item">
+              <a
+                class="menu-link"
+                href="/archives/"
+                
+                
+              ><i class="fa-solid fa-archive fa-fw fa-sm" aria-hidden="true"></i> 归档</a></li><li class="menu-item">
+              <a
+                class="menu-link"
+                href="/categories/"
+                
+                
+              ><i class="fa-solid fa-folder-tree fa-fw fa-sm" aria-hidden="true"></i> 分类</a></li><li class="menu-item">
+              <a
+                class="menu-link"
+                href="/tags/"
+                
+                
+              ><i class="fa-solid fa-tags fa-fw fa-sm" aria-hidden="true"></i> 标签</a></li><li class="menu-item">
+              <a
+                class="menu-link"
+                href="/friends/"
+                title="友情链接"
+                
+              ><i class="fa-solid fa-users-viewfinder fa-fw fa-sm fa-fw fa-sm" aria-hidden="true"></i> 友链</a></li><li class="menu-item">
+              <a
+                class="menu-link"
+                href="/about/"
+                
+                
+              ><i class="fa-solid fa-signature fa-fw fa-sm" aria-hidden="true"></i> 关于</a></li><li class="menu-item">
+              <a
+                class="menu-link"
+                href="/calendar/"
+                
+                
+              ><i class="fa-regular fa-calendar fa-fw fa-sm fa-fw fa-sm" aria-hidden="true"></i> 月历</a></li><li class="menu-item delimiter"></li><li class="menu-item search" id="search-desktop">
+            <input type="text" placeholder="搜索文章标题或内容……" id="search-input-desktop">
+            <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-desktop" title="搜索">
+              <i class="fa-solid fa-search fa-fw" aria-hidden="true"></i>
+            </a>
+            <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-desktop" title="清空">
+              <i class="fa-solid fa-times-circle fa-fw" aria-hidden="true"></i>
+            </a>
+            <span class="search-button search-loading" id="search-loading-desktop">
+              <i class="fa-solid fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+            </span>
+          </li><li class="menu-item theme-switch" title="切换主题">
+          <i class="fa-solid fa-adjust fa-fw" aria-hidden="true"></i>
+        </li></ul>
+    </nav>
+  </div>
+</header><header class="mobile animate__faster" id="header-mobile">
+  <div class="header-container">
+    <div class="header-wrapper">
+      <div class="header-title">
+        <a href="/" title="William"><img loading="lazy" src="/images/wuya-logo.png" alt="/images/wuya-logo.png" data-title="/images/wuya-logo.png" class="logo" style="background: url(/images/loading.min.svg) no-repeat center;" onload="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}this.dataset.lazyloaded='';" onerror="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}"/><span class="header-title-text">William</span></a><span class="header-subtitle"></span></div>
+      <div class="menu-toggle" id="menu-toggle-mobile">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+    <nav>
+      <ul class="menu" id="menu-mobile"><li class="search-wrapper">
+            <div class="search mobile" id="search-mobile">
+              <input type="text" placeholder="搜索文章标题或内容……" id="search-input-mobile">
+              <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-mobile" title="搜索">
+                <i class="fa-solid fa-search fa-fw" aria-hidden="true"></i>
+              </a>
+              <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-mobile" title="清空">
+                <i class="fa-solid fa-times-circle fa-fw" aria-hidden="true"></i>
+              </a>
+              <span class="search-button search-loading" id="search-loading-mobile">
+                <i class="fa-solid fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+              </span>
+            </div>
+            <a href="javascript:void(0);" class="search-cancel" id="search-cancel-mobile">
+              取消
+            </a>
+          </li><li
+              class="menu-item"
+            ><a
+                  class="menu-link"
+                  href="/posts/"
+                  
+                  
+                ><i class="fa-regular fa-newspaper fa-fw fa-sm" aria-hidden="true"></i> 文章</a></li><li
+              class="menu-item"
+            ><a
+                  class="menu-link"
+                  href="/archives/"
+                  
+                  
+                ><i class="fa-solid fa-archive fa-fw fa-sm" aria-hidden="true"></i> 归档</a></li><li
+              class="menu-item"
+            ><a
+                  class="menu-link"
+                  href="/categories/"
+                  
+                  
+                ><i class="fa-solid fa-folder-tree fa-fw fa-sm" aria-hidden="true"></i> 分类</a></li><li
+              class="menu-item"
+            ><a
+                  class="menu-link"
+                  href="/tags/"
+                  
+                  
+                ><i class="fa-solid fa-tags fa-fw fa-sm" aria-hidden="true"></i> 标签</a></li><li
+              class="menu-item"
+            ><a
+                  class="menu-link"
+                  href="/friends/"
+                  title="友情链接"
+                  
+                ><i class="fa-solid fa-users-viewfinder fa-fw fa-sm fa-fw fa-sm" aria-hidden="true"></i> 友链</a></li><li
+              class="menu-item"
+            ><a
+                  class="menu-link"
+                  href="/about/"
+                  
+                  
+                ><i class="fa-solid fa-signature fa-fw fa-sm" aria-hidden="true"></i> 关于</a></li><li
+              class="menu-item"
+            ><a
+                  class="menu-link"
+                  href="/calendar/"
+                  
+                  
+                ><i class="fa-regular fa-calendar fa-fw fa-sm fa-fw fa-sm" aria-hidden="true"></i> 月历</a></li><li class="menu-item menu-system">
+          <span class="menu-system-item theme-switch" title="切换主题"><i class="fa-solid fa-adjust fa-fw" aria-hidden="true"></i></span></li>
+      </ul>
+    </nav>
+  </div>
+</header><div class="search-dropdown desktop">
+    <div id="search-dropdown-desktop"></div>
+  </div>
+  <div class="search-dropdown mobile">
+    <div id="search-dropdown-mobile"></div>
+  </div><main class="container"><aside class="aside-collection animate__animated animate__fadeIn animate__faster" aria-label="合集"></aside>
+
+  <article class="page single">
+    <div class="header"><h1 class="single-title animate__animated animate__flipInX"><span>Neovim froze in Insert mode waiting for tmux list-panes</span>
+      </h1></div><div class="post-meta">
+      <div class="post-meta-line"><span class="post-author"><span class="author"><img loading="lazy" src="/images/william.jpg" alt="william" data-title="william" class="avatar" style="background: url(/images/loading.min.svg) no-repeat center;" onload="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}this.dataset.lazyloaded='';" onerror="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}"/>&nbsp;william</span></span><span class="post-included-in">&nbsp;收录于 <a href="/categories/tools/" class="post-category" title="分类 - Tools"><i class="fa-regular fa-folder fa-fw" aria-hidden="true"></i> Tools</a></span></div><div class="post-meta-line"><span title="发布于 2026-11-25 15:32:59"><i class="fa-solid fa-calendar-days fa-fw me-1" aria-hidden="true"></i><time datetime="2026-11-25">2026-11-25</time></span>&nbsp;<span title="633 字"><i class="fa-solid fa-pencil-alt fa-fw me-1" aria-hidden="true"></i>约 700 字</span>&nbsp;<span><i class="fa-regular fa-clock fa-fw me-1" aria-hidden="true"></i>预计阅读 3 分钟</span>&nbsp;</div>
+    </div><div class="featured-image"><img loading="lazy" src="/2026-11-25-nvim-insert-mode-cmp-tmux/featured-image.png" alt="/2026-11-25-nvim-insert-mode-cmp-tmux/featured-image.png" data-title="/2026-11-25-nvim-insert-mode-cmp-tmux/featured-image.png" style="background: url(/images/loading.min.svg) no-repeat center;" onload="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}this.dataset.lazyloaded='';" onerror="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}"/></div><div class="details toc" id="toc-static" data-kept="false">
+        <div class="details-summary toc-title">
+          <span>目录</span>
+          <span><i class="details-icon fa-solid fa-angle-right" aria-hidden="true"></i></span>
+        </div>
+        <div class="details-content toc-content" id="toc-content-static"><nav id="TableOfContents">
+  <ol>
+    <li>
+      <ol>
+        <li><a href="#ask-the-frozen-process-what-it-is-waiting-for">Ask the frozen process what it is waiting for</a></li>
+        <li><a href="#why-a-completion-source-could-freeze-the-editor">Why a completion source could freeze the editor</a></li>
+        <li><a href="#workaround-skip-tmux-completion-for-one-launch">Workaround: skip tmux completion for one launch</a></li>
+        <li><a href="#fix-remove-only-the-tmux-source">Fix: remove only the tmux source</a></li>
+        <li><a href="#verify-that-insert-mode-and-completion-still-work">Verify that Insert mode and completion still work</a></li>
+      </ol>
+    </li>
+  </ol>
+</nav></div>
+      </div><div class="content" id="content"><p>On a remote machine, Neovim stopped responding when I entered Insert mode inside tmux. I was running Neovim 0.10.2 with LazyVim, <code>nvim-cmp</code>, and <code>cmp-tmux</code>, which suggests words from other tmux panes.</p>
+<p>The frozen editor was waiting for <code>tmux list-panes</code>. <strong>Removing just <code>cmp-tmux</code> fixed the freeze.</strong> The other completion sources stayed enabled.</p>
+<h2 id="ask-the-frozen-process-what-it-is-waiting-for" class="heading-element">
+  <a href="#ask-the-frozen-process-what-it-is-waiting-for" class="heading-mark"></a>Ask the frozen process what it is waiting for</h2><p>Instead of restarting the frozen editor, I inspected it from a second shell on the same machine:</p>
+<div class="highlight" id="id-1"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">ps -u <span class="s2">&#34;</span><span class="nv">$USER</span><span class="s2">&#34;</span> -o pid,ppid,stat,wchan:24,args <span class="p">|</span> grep -E <span class="s1">&#39;[n]vim&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># Use the PID of the editor process (the --embed child if there are two).</span>
+</span></span><span class="line"><span class="cl">ps --ppid <span class="m">43971</span> -o pid,ppid,stat,wchan:24,args</span></span></code></pre></td></tr></table>
+</div>
+</div><p>The relevant lines from the process listing (columns trimmed):</p>
+<div class="highlight" id="id-2"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">  PID  PPID WCHAN                 COMMAND
+</span></span><span class="line"><span class="cl">43971 43970 pipe_wait             nvim --embed nord-status-content.conf
+</span></span><span class="line"><span class="cl">44758 43971 poll_schedule_timeout tmux list-panes -F #{pane_id} -a</span></span></code></pre></td></tr></table>
+</div>
+</div><p><img loading="lazy" src="featured-image.png" alt="Process listing showing Neovim in pipe_wait and its tmux list-panes child" srcset="featured-image.png?size=small, featured-image.png?size=medium 1.5x, featured-image.png?size=large 2x" data-title="Process listing showing Neovim in pipe_wait and its tmux list-panes child" style="background: url(/images/loading.min.svg) no-repeat center;" onload="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}this.dataset.lazyloaded='';" onerror="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}"/></p>
+<p><em>Rendered excerpt of the process listing. The <code>PPID</code> on the boxed line matches the PID of the blocked Neovim process.</em></p>
+<p>The parent-child relationship was the first clue. The file descriptor listing made the connection: the tmux client&rsquo;s stdout and one of Neovim&rsquo;s read descriptors pointed to the <strong>same pipe</strong>. Neovim was stuck reading from it.</p>
+<h2 id="why-a-completion-source-could-freeze-the-editor" class="heading-element">
+  <a href="#why-a-completion-source-could-freeze-the-editor" class="heading-mark"></a>Why a completion source could freeze the editor</h2><p>The <code>cmp-tmux</code> source calls <code>get_panes()</code> to find panes to scan. I had <code>all_panes = true</code>, so it added <code>-a</code> to <code>tmux list-panes -F '#{pane_id}'</code>. The blocking part is in <code>lua/cmp_tmux/tmux.lua</code>, before the plugin starts any asynchronous jobs to capture pane contents:</p>
+<div class="highlight" id="id-3"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-lua" data-lang="lua"><span class="line"><span class="cl"><span class="kd">local</span> <span class="n">handle</span> <span class="o">=</span> <span class="n">io.popen</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="kr">if</span> <span class="n">handle</span> <span class="o">~=</span> <span class="kc">nil</span> <span class="kr">then</span>
+</span></span><span class="line"><span class="cl">    <span class="kd">local</span> <span class="n">data</span> <span class="o">=</span> <span class="n">handle</span><span class="p">:</span><span class="n">read</span><span class="p">(</span><span class="s1">&#39;*all&#39;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">-- Parse the pane IDs, then close the handle.</span>
+</span></span><span class="line"><span class="cl"><span class="kr">end</span></span></span></code></pre></td></tr></table>
+</div>
+</div><p><code>read('*all')</code> waits for end-of-file. If the tmux client doesn&rsquo;t finish, that read holds up Neovim&rsquo;s main loop. Completion made the whole editor look frozen, not just the popup menu.</p>
+<p>A fresh request from another shell did return later:</p>
+<div class="highlight" id="id-4"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">timeout 2s tmux list-panes -F <span class="s1">&#39;#{pane_id}&#39;</span> -a</span></span></code></pre></td></tr></table>
+</div>
+</div><p>That check showed tmux could answer a new request. It didn&rsquo;t explain why the original client stalled, and I didn&rsquo;t need to solve that to remove the blocking call from my editor.</p>
+<h2 id="workaround-skip-tmux-completion-for-one-launch" class="heading-element">
+  <a href="#workaround-skip-tmux-completion-for-one-launch" class="heading-mark"></a>Workaround: skip tmux completion for one launch</h2><div class="highlight" id="id-5"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">env -u TMUX nvim path/to/file</span></span></code></pre></td></tr></table>
+</div>
+</div><p><code>cmp-tmux</code> checks for the <code>TMUX</code> environment variable. Unsetting it for this launch makes the plugin skip pane completion without changing the parent shell or any config files. This won&rsquo;t unfreeze an existing editor, and other tmux-aware features in the new process may behave differently too.</p>
+<h2 id="fix-remove-only-the-tmux-source" class="heading-element">
+  <a href="#fix-remove-only-the-tmux-source" class="heading-mark"></a>Fix: remove only the tmux source</h2><p>My setup builds on the <a href="/2024-07-02-nvim-cmp/">nvim-cmp configuration</a>. On the affected machine I backed up the active spec before editing it:</p>
+<div class="highlight" id="id-6"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="nv">config</span><span class="o">=</span><span class="s2">&#34;</span><span class="nv">$HOME</span><span class="s2">/.config/nvim/lua/plugins/nvim-cmp.lua&#34;</span>
+</span></span><span class="line"><span class="cl">cp -p -- <span class="s2">&#34;</span><span class="nv">$config</span><span class="s2">&#34;</span> <span class="s2">&#34;</span><span class="nv">$config</span><span class="s2">.bak.</span><span class="k">$(</span>date +%Y%m%d<span class="k">)</span><span class="s2">&#34;</span></span></span></code></pre></td></tr></table>
+</div>
+</div><p>In <code>~/.config/nvim/lua/plugins/nvim-cmp.lua</code>, I removed two things:</p>
+<ol>
+<li><code>'andersevenrud/cmp-tmux',</code> from the <code>nvim-cmp</code> dependencies.</li>
+<li>The <code>name = 'tmux'</code> source and its options from <code>cmp.config.sources(...)</code>. It was the only source in the last group, so I removed that group and the comma that had separated it from the previous one.</li>
+</ol>
+<p>Then I opened a fresh Neovim session. I didn&rsquo;t need to restart tmux, change terminal settings, or turn off <code>nvim-cmp</code>.</p>
+<h2 id="verify-that-insert-mode-and-completion-still-work" class="heading-element">
+  <a href="#verify-that-insert-mode-and-completion-still-work" class="heading-mark"></a>Verify that Insert mode and completion still work</h2><p>To check the active source list in a fresh editor, first load the plugin, then print its sources:</p>
+<div class="highlight" id="id-7"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-vim" data-lang="vim"><span class="line"><span class="cl"><span class="p">:</span><span class="nx">Lazy</span><span class="p">!</span> <span class="nx">load</span> <span class="nx">nvim</span><span class="p">-</span><span class="nx">cmp</span>
+</span></span><span class="line"><span class="cl"><span class="p">:</span><span class="nx">lua</span> <span class="nx">print</span><span class="p">(</span><span class="nx">vim</span>.<span class="nx">inspect</span><span class="p">(</span><span class="nx">vim</span>.<span class="nx">tbl_map</span><span class="p">(</span><span class="k">function</span><span class="p">(</span><span class="nx">s</span><span class="p">)</span> <span class="nx">return</span> <span class="nx">s</span>.<span class="nx">name</span> <span class="nx">end</span><span class="p">,</span> <span class="nx">require</span><span class="p">(</span><span class="s1">&#39;cmp&#39;</span><span class="p">)</span>.<span class="nx">get_config</span><span class="p">()</span>.<span class="nx">sources</span><span class="p">)))</span></span></span></code></pre></td></tr></table>
+</div>
+</div><div class="highlight" id="id-8"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">{ &#34;nvim_lsp&#34;, &#34;nvim_lua&#34;, &#34;luasnip&#34;, &#34;buffer&#34;, &#34;path&#34;, &#34;neorg&#34;, &#34;orgmode&#34;, &#34;dotenv&#34; }</span></span></code></pre></td></tr></table>
+</div>
+</div><p>The new config passed a Lua syntax check. With <code>TMUX</code> set and <code>nvim-cmp</code> loaded, a fresh headless Neovim processed <code>i</code> followed by test text and reported <code>Mode: i; buffer: insertmodetest</code>. Reopening Neovim in the normal terminal session fixed the original symptom too.</p>
+<p>The only feature I lost was suggestions from other tmux panes. If the whole editor stops responding during completion, check its child processes before disabling every plugin: a single synchronous call can make an otherwise healthy editor look dead.</p></div><h2 id="see-also">相关内容</h2>
+    <ul><li>
+          <a href="/2026-10-17-nvim-big-log-files/" title="Profiling Neovim on big logs: a growing 87 MB log froze the UI 11 s out of every 15">Profiling Neovim on big logs: a growing 87 MB log froze the UI 11 s out of every 15</a></li><li>
+          <a href="/2026-10-03-nvim-startup-lazy-loading/" title="Profiling Neovim startup: lazy-loaded plugins that weren&#39;t lazy">Profiling Neovim startup: lazy-loaded plugins that weren&#39;t lazy</a></li><li>
+          <a href="/2026-11-14-tmux-ssh-auto-prefix/" title="Nested tmux over SSH: automatically route Ctrl-k to the remote">Nested tmux over SSH: automatically route Ctrl-k to the remote</a></li><li>
+          <a href="/2026-11-05-claude-code-statusline-p10k/" title="Lining up the Claude Code status line with my powerlevel10k prompt: padding -2 and a 5-second refresh">Lining up the Claude Code status line with my powerlevel10k prompt: padding -2 and a 5-second refresh</a></li><li>
+          <a href="/2026-10-09-tmux-termius-iphone-status-bar/" title="Fixing duplicated tmux status bars and missing icons in Termius on iPhone">Fixing duplicated tmux status bars and missing icons in Termius on iPhone</a></li></ul><div class="post-reward">
+    <div class="comment"></div>
+    <input type="checkbox" class="reward-input" name="reward" id="fi-reward" hidden />
+    <label class="reward-button" for="fi-reward">赞赏</label>
+    <div class="reward-ways" data-mode="static"><div><img loading="lazy" src="/images/reward/alipay.png" alt="william 支付宝" data-title="william 支付宝" style="background: url(/images/loading.min.svg) no-repeat center;" onload="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}this.dataset.lazyloaded='';" onerror="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}"/><span data-animation>支付宝</span>
+          </div><div><img loading="lazy" src="/images/reward/wechat.png" alt="william 微信" data-title="william 微信" style="background: url(/images/loading.min.svg) no-repeat center;" onload="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}this.dataset.lazyloaded='';" onerror="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}"/><span data-animation>微信</span>
+          </div></div>
+  </div><div class="post-footer" id="post-footer">
+  <div class="post-info">
+    <div class="post-info-line">
+      <div class="post-info-mod">
+        <span title="更新于 2026-11-25 15:32:59">更新于 2026-11-25&nbsp;</span>
+      </div></div><div class="post-info-line">
+        <div class="post-info-md"><span><a href="/2026-11-25-nvim-insert-mode-cmp-tmux/index.md" title="阅读原始文档" class="link-to-markdown">阅读原始文档</a></span></div>
+        <div class="post-info-share">
+          <span><a href="javascript:void(0);" title="分享到 Twitter" data-sharer="twitter" data-url="https://williamlfang.github.io/2026-11-25-nvim-insert-mode-cmp-tmux/" data-title="Neovim froze in Insert mode waiting for tmux list-panes" data-hashtags="nvim,tmux,nvim-cmp,LazyVim,debugging"><i class="fa-brands fa-twitter fa-fw" aria-hidden="true"></i></a>
+  <a href="javascript:void(0);" title="分享到 Facebook" data-sharer="facebook" data-url="https://williamlfang.github.io/2026-11-25-nvim-insert-mode-cmp-tmux/" data-hashtag="nvim"><i class="fa-brands fa-facebook-square fa-fw" aria-hidden="true"></i></a>
+  <a href="javascript:void(0);" title="分享到 WhatsApp" data-sharer="whatsapp" data-url="https://williamlfang.github.io/2026-11-25-nvim-insert-mode-cmp-tmux/" data-title="Neovim froze in Insert mode waiting for tmux list-panes" data-web><i class="fa-brands fa-whatsapp fa-fw" aria-hidden="true"></i></a>
+  <a href="javascript:void(0);" title="分享到 Reddit" data-sharer="reddit" data-url="https://williamlfang.github.io/2026-11-25-nvim-insert-mode-cmp-tmux/"><i class="fa-brands fa-reddit fa-fw" aria-hidden="true"></i></a>
+  <a href="javascript:void(0);" title="分享到 微博" data-sharer="weibo" data-url="https://williamlfang.github.io/2026-11-25-nvim-insert-mode-cmp-tmux/" data-title="Neovim froze in Insert mode waiting for tmux list-panes"><i class="fa-brands fa-weibo fa-fw" aria-hidden="true"></i></a>
+  <a href="javascript:void(0);" title="分享到 Evernote" data-sharer="evernote" data-url="https://williamlfang.github.io/2026-11-25-nvim-insert-mode-cmp-tmux/" data-title="Neovim froze in Insert mode waiting for tmux list-panes"><i class="fa-brands fa-evernote fa-fw" aria-hidden="true"></i></a>
+  </span>
+        </div>
+      </div></div>
+
+  <div class="post-info-more">
+    <section class="post-tags"><i class="fa-solid fa-tags fa-fw me-1" aria-hidden="true"></i><a href="/tags/nvim/" class="post-tag" title="标签 - Nvim">Nvim</a><a href="/tags/tmux/" class="post-tag" title="标签 - Tmux">Tmux</a><a href="/tags/nvim-cmp/" class="post-tag" title="标签 - Nvim-Cmp">Nvim-Cmp</a><a href="/tags/lazyvim/" class="post-tag" title="标签 - LazyVim">LazyVim</a><a href="/tags/debugging/" class="post-tag" title="标签 - Debugging">Debugging</a></section>
+    <section>
+      <span><a href="javascript:void(0);" onclick="window.history.back();">返回</a></span>&nbsp;|&nbsp;<span><a href="/">主页</a></span>
+    </section>
+  </div>
+
+  <div class="post-nav"><a href="/2026-11-14-tmux-ssh-auto-prefix/" class="post-nav-item" rel="prev" title="Nested tmux over SSH: automatically route Ctrl-k to the remote"><i class="fa-solid fa-angle-left fa-fw" aria-hidden="true"></i>Nested tmux over SSH: automatically route Ctrl-k to the remote</a>
+      <a href="/2026-12-03-alacritty-fcitx-xim-keyboard-freeze/" class="post-nav-item" rel="next" title="Alacritty stopped accepting keyboard input on X11 due to a wedged fcitx XIM context">Alacritty stopped accepting keyboard input on X11 due to a wedged fcitx XIM context<i class="fa-solid fa-angle-right fa-fw" aria-hidden="true"></i></a></div>
+</div>
+<div id="comments"><div id="giscus">
+          <script
+            src="https://giscus.app/client.js"
+            data-repo="williamlfang/williamlfang.github.io"
+            data-repo-id="R_kgDOLj_4ng"
+            data-category="Announcements"
+            data-category-id="DIC_kwDOLj_4ns4CeKG0"
+            data-mapping="pathname"
+            data-strict="0"
+            
+            data-theme="preferred_color_scheme"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="bottom"
+            data-lang="zh-CN"
+            data-loading="lazy"
+            crossorigin="anonymous"
+            async
+            defer
+          ></script>
+        </div>
+        <noscript>
+          Please enable JavaScript to view the comments powered by <a href="https://giscus.app/" rel="external nofollow noopener noreferrer">giscus</a>.
+        </noscript></div></article>
+
+  <aside class="toc" id="toc-auto" aria-label="目录"><h2 class="toc-title">目录&nbsp;<i class="toc-icon fa-solid fa-angle-down fa-fw" aria-hidden="true"></i></h2>
+      <div class="toc-content" id="toc-content-auto"></div></aside></main><footer class="footer">
+    <div class="footer-container"><div class="footer-line powered">由 <a href="https://gohugo.io/" target="_blank" rel="external nofollow noopener noreferrer" title="Hugo 0.123.8"><img class="hugo-icon" src="/images/hugo.min.svg" alt="Hugo logo" /> Hugo</a> 强力驱动 | 主题 - <a href="https://github.com/hugo-fixit/FixIt" target="_blank" rel="external" title="FixIt v0.3.2"><img class="fixit-icon" src="/images/fixit.min.svg" alt="FixIt logo" /> FixIt</a>
+        </div><div class="footer-line copyright" itemscope itemtype="http://schema.org/CreativeWork"><i class="fa-regular fa-copyright fa-fw" aria-hidden="true"></i>
+            <span itemprop="copyrightYear">2013 - 2026</span><span class="author" itemprop="copyrightHolder">
+              <a href="/">william</a></span><span class="license footer-divider"><a rel="license external nofollow noopener noreferrer" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a></span></div><div class="footer-line statistics"></div><div class="footer-line visitor">
+          <span id="busuanzi_container_site_uv" title='总访客数'><i class="fa-regular fa-user fa-fw" aria-hidden="true"></i>&nbsp;<span id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner fa-spin fa-fw" aria-hidden="true"></i></span></span><span id="busuanzi_container_site_pv" class="footer-divider" title='总访问量'><i class="fa-regular fa-eye fa-fw" aria-hidden="true"></i>&nbsp;<span id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner fa-spin fa-fw" aria-hidden="true"></i></span></span>
+        </div></div>
+  </footer></div><div class="widgets"><div class="fixed-buttons animate__faster d-none"><div class="fixed-button back-to-top" role="button" aria-label="回到顶部"><i class="fa-solid fa-arrow-up fa-fw" aria-hidden="true"></i><span class="variant-numeric">0%</span>
+        </div><div class="fixed-button view-comments d-none" role="button" aria-label="查看评论"><i class="fa-solid fa-comment fa-fw" aria-hidden="true"></i></div></div><div id="mask"></div><div class="reading-progress-bar" style="left: 0;top: 0;"></div><noscript>
+    <div class="noscript-warning">FixIt 主题在启用 JavaScript 的情况下效果最佳。</div>
+  </noscript>
+</div><link rel="stylesheet" href="/lib/lightgallery/css/lightgallery-bundle.min.css"><link rel="stylesheet" href="/lib/cookieconsent/cookieconsent.min.css"><link rel="stylesheet" href="/lib/pace/themes/blue/pace-theme-minimal.css"><script src="/lib/autocomplete/autocomplete.min.js" defer></script><script src="/lib/fuse/fuse.min.js" defer></script><script src="/lib/twemoji/twemoji.min.js" defer></script><script src="/lib/lightgallery/lightgallery.min.js" defer></script><script src="/lib/lightgallery/plugins/thumbnail/lg-thumbnail.min.js" defer></script><script src="/lib/lightgallery/plugins/zoom/lg-zoom.min.js" defer></script><script src="/lib/sharer/sharer.min.js" async defer></script><script src="/lib/cookieconsent/cookieconsent.min.js" defer></script><script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" async defer></script><script src="/lib/pace/pace.min.js" async defer></script><script>window.config={"autoBookmark":true,"code":{"copyTitle":"复制到剪贴板","editLockTitle":"锁定可编辑代码块","editUnLockTitle":"解锁可编辑代码块","editable":true,"maxShownLines":200},"comment":{"enable":true,"expired":false,"giscus":{"darkTheme":"dark","lightTheme":"light"}},"cookieconsent":{"content":{"dismiss":"同意","link":"了解更多","message":"本网站使用 Cookies 来改善您的浏览体验。"},"enable":true,"palette":{"button":{"background":"#f0f0f0"},"popup":{"background":"#1aa3ff"}},"theme":"edgeless"},"enablePWA":true,"lightgallery":true,"search":{"distance":100,"findAllMatches":false,"fuseIndexURL":"/index.json","highlightTag":"em","ignoreFieldNorm":false,"ignoreLocation":false,"isCaseSensitive":false,"location":0,"maxResultLength":10,"minMatchCharLength":2,"noResultsFound":"没有找到结果","snippetLength":50,"threshold":0.3,"type":"fuse","useExtendedSearch":false},"twemoji":true};</script><script src="/js/theme.min.js" defer></script></body>
+</html>

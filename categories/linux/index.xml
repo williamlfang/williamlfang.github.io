@@ -3,7 +3,16 @@
     <title>Linux - 分类 - William</title>
     <link>https://williamlfang.github.io/categories/linux/</link>
     <description>Linux - 分类 | William</description>
-    <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><lastBuildDate>Sat, 14 Nov 2026 15:14:18 &#43;0800</lastBuildDate><atom:link href="https://williamlfang.github.io/categories/linux/" rel="self" type="application/rss+xml" /><item>
+    <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><lastBuildDate>Thu, 03 Dec 2026 17:01:00 &#43;0800</lastBuildDate><atom:link href="https://williamlfang.github.io/categories/linux/" rel="self" type="application/rss+xml" /><item>
+  <title>Alacritty stopped accepting keyboard input on X11 due to a wedged fcitx XIM context</title>
+  <link>https://williamlfang.github.io/2026-12-03-alacritty-fcitx-xim-keyboard-freeze/</link>
+  <pubDate>Thu, 03 Dec 2026 17:01:00 &#43;0800</pubDate>
+  <author>william</author>
+  <guid>https://williamlfang.github.io/2026-12-03-alacritty-fcitx-xim-keyboard-freeze/</guid>
+  <description><![CDATA[<p>One of my Alacritty windows on Linux Mint (X11/Cinnamon) suddenly stopped accepting keyboard input while holding an active tmux and SSH session. Other Alacritty windows on the same desktop kept working normally.</p>
+<p>The terminal itself was not frozen: the tmux status clock kept ticking, the SSH connection stayed alive, and Alacritty&rsquo;s IPC socket answered immediately. <strong>A wedged <code>fcitx</code> XIM context for that single window was swallowing every X11 <code>KeyPress</code> before it reached Alacritty&rsquo;s keyboard handler.</strong> Restarting <code>fcitx</code> (<code>fcitx -r -d</code>) recovered the window in place without closing it, and launching Alacritty with <code>XMODIFIERS=@im=none</code> prevents the freeze from coming back.</p>]]></description>
+</item>
+<item>
   <title>Keep SSH reachable with a closed lid on Linux Mint</title>
   <link>https://williamlfang.github.io/2026-11-14-ssh-linux-mint-lid-closed/</link>
   <pubDate>Sat, 14 Nov 2026 15:14:18 &#43;0800</pubDate>
@@ -167,24 +176,6 @@ clock workaround in my
 <a href="/2026-09-26-linux-timezone-clock-and-tmux/">previous post</a>.</p>
 <p>This post covers how I tracked it down, including two wrong guesses, and the fix,
 which brought the server from <strong>~35% CPU to ~4%</strong> without restarting it.</p>]]></description>
-</item>
-<item>
-  <title>Installing Clash Verge Rev on Ubuntu 20.04 / Mint 20 — and upgrading its mihomo core</title>
-  <link>https://williamlfang.github.io/2026-09-28-clash-verge-on-mint-20/</link>
-  <pubDate>Mon, 28 Sep 2026 08:45:00 &#43;0900</pubDate>
-  <author>william</author>
-  <guid>https://williamlfang.github.io/2026-09-28-clash-verge-on-mint-20/</guid>
-  <description><![CDATA[<p><a href="https://github.com/clash-verge-rev/clash-verge-rev"target="_blank" rel="external nofollow noopener noreferrer">Clash Verge Rev<i class="fa-solid fa-external-link-alt fa-fw fa-xs ms-1 text-secondary" aria-hidden="true"></i></a> is a
-desktop GUI for the <a href="https://github.com/MetaCubeX/mihomo"target="_blank" rel="external nofollow noopener noreferrer">mihomo<i class="fa-solid fa-external-link-alt fa-fw fa-xs ms-1 text-secondary" aria-hidden="true"></i></a> proxy core
-(formerly Clash Meta). It is the maintained fork of the original Clash Verge,
-which was abandoned in 2023. If a tutorial tells you to use <code>zzzgydi/clash-verge</code>,
-skip it.</p>
-<p>On a modern Ubuntu, installing it takes one command. On my Mint 20.3 (focal,
-glibc 2.31), the latest <code>.deb</code> would not install, and the failed attempt left apt
-in a broken state. Unlike <a href="/2026-09-22-claude-desktop-on-ubuntu-20.04/">Claude Desktop</a>
-and <a href="/2026-09-22-chatgpt-desktop-on-mint-20/">ChatGPT Desktop</a>,
-there is no clean way to patch around it this time. The practical fix is to run
-the last 1.x GUI with an up-to-date core.</p>]]></description>
 </item>
 </channel>
 </rss>

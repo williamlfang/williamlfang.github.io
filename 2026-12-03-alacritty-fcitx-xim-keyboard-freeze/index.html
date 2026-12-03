@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html itemscope itemtype="http://schema.org/WebPage" lang="zh-CN">
+  <head>
+    
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+    <meta name="robots" content="noodp" />
+    <title>Alacritty stopped accepting keyboard input on X11 due to a wedged fcitx XIM context - William</title><meta name="author" content="william">
+<meta name="author-link" content="">
+<meta name="description" content="One of my Alacritty windows on Linux Mint (X11/Cinnamon) suddenly stopped accepting keyboard input while holding an active tmux and SSH session. Other Alacritty windows on the same desktop kept working normally.
+The terminal itself was not frozen: the tmux status clock kept ticking, the SSH connection stayed alive, and Alacritty&rsquo;s IPC socket answered immediately. A wedged fcitx XIM context for that single window was swallowing every X11 KeyPress before it reached Alacritty&rsquo;s keyboard handler. Restarting fcitx (fcitx -r -d) recovered the window in place without closing it, and launching Alacritty with XMODIFIERS=@im=none prevents the freeze from coming back." /><meta name="keywords" content='Alacritty, fcitx, X11, XIM, Cinnamon, LinuxMint, debugging' /><meta itemprop="name" content="Alacritty stopped accepting keyboard input on X11 due to a wedged fcitx XIM context">
+<meta itemprop="description" content="One of my Alacritty windows on Linux Mint (X11/Cinnamon) suddenly stopped accepting keyboard input while holding an active tmux and SSH session. Other Alacritty windows on the same desktop kept working normally.
+The terminal itself was not frozen: the tmux status clock kept ticking, the SSH connection stayed alive, and Alacritty&rsquo;s IPC socket answered immediately. A wedged fcitx XIM context for that single window was swallowing every X11 KeyPress before it reached Alacritty&rsquo;s keyboard handler. Restarting fcitx (fcitx -r -d) recovered the window in place without closing it, and launching Alacritty with XMODIFIERS=@im=none prevents the freeze from coming back."><meta itemprop="datePublished" content="2026-12-03T17:01:00+08:00" />
+<meta itemprop="dateModified" content="2026-12-03T17:01:00+08:00" />
+<meta itemprop="wordCount" content="802"><meta itemprop="image" content="https://williamlfang.github.io/logo.png" />
+<meta itemprop="keywords" content="Alacritty,fcitx,X11,XIM,Cinnamon,LinuxMint,debugging," /><meta property="og:title" content="Alacritty stopped accepting keyboard input on X11 due to a wedged fcitx XIM context" />
+<meta property="og:description" content="One of my Alacritty windows on Linux Mint (X11/Cinnamon) suddenly stopped accepting keyboard input while holding an active tmux and SSH session. Other Alacritty windows on the same desktop kept working normally.
+The terminal itself was not frozen: the tmux status clock kept ticking, the SSH connection stayed alive, and Alacritty&rsquo;s IPC socket answered immediately. A wedged fcitx XIM context for that single window was swallowing every X11 KeyPress before it reached Alacritty&rsquo;s keyboard handler. Restarting fcitx (fcitx -r -d) recovered the window in place without closing it, and launching Alacritty with XMODIFIERS=@im=none prevents the freeze from coming back." />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://williamlfang.github.io/2026-12-03-alacritty-fcitx-xim-keyboard-freeze/" /><meta property="og:image" content="https://williamlfang.github.io/logo.png" /><meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2026-12-03T17:01:00+08:00" />
+<meta property="article:modified_time" content="2026-12-03T17:01:00+08:00" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://williamlfang.github.io/logo.png" /><meta name="twitter:title" content="Alacritty stopped accepting keyboard input on X11 due to a wedged fcitx XIM context"/>
+<meta name="twitter:description" content="One of my Alacritty windows on Linux Mint (X11/Cinnamon) suddenly stopped accepting keyboard input while holding an active tmux and SSH session. Other Alacritty windows on the same desktop kept working normally.
+The terminal itself was not frozen: the tmux status clock kept ticking, the SSH connection stayed alive, and Alacritty&rsquo;s IPC socket answered immediately. A wedged fcitx XIM context for that single window was swallowing every X11 KeyPress before it reached Alacritty&rsquo;s keyboard handler. Restarting fcitx (fcitx -r -d) recovered the window in place without closing it, and launching Alacritty with XMODIFIERS=@im=none prevents the freeze from coming back."/>
+<meta name="application-name" content="FixIt">
+<meta name="apple-mobile-web-app-title" content="FixIt"><meta name="theme-color" data-light="#f8f8f8" data-dark="#252627" content="#f8f8f8"><meta name="msapplication-TileColor" content="#da532c"><link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5"><link rel="manifest" href="/site.webmanifest"><link rel="canonical" href="https://williamlfang.github.io/2026-12-03-alacritty-fcitx-xim-keyboard-freeze/" /><link rel="prev" href="https://williamlfang.github.io/2026-11-25-nvim-insert-mode-cmp-tmux/" /><link rel="stylesheet" href="/css/style.min.css"><link rel="preload" href="/lib/fontawesome-free/all.min.css" as="style" onload="this.removeAttribute('onload');this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="/lib/fontawesome-free/all.min.css"></noscript><link rel="preload" href="/lib/animate/animate.min.css" as="style" onload="this.removeAttribute('onload');this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="/lib/animate/animate.min.css"></noscript><script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Alacritty stopped accepting keyboard input on X11 due to a wedged fcitx XIM context",
+    "inLanguage": "zh-CN",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https:\/\/williamlfang.github.io\/2026-12-03-alacritty-fcitx-xim-keyboard-freeze\/"
+    },"genre": "posts","keywords": "Alacritty, fcitx, X11, XIM, Cinnamon, LinuxMint, debugging","wordcount":  802 ,
+    "url": "https:\/\/williamlfang.github.io\/2026-12-03-alacritty-fcitx-xim-keyboard-freeze\/","datePublished": "2026-12-03T17:01:00+08:00","dateModified": "2026-12-03T17:01:00+08:00","publisher": {
+      "@type": "Organization",
+      "name": ""},"author": {
+        "@type": "Person",
+        "name": "william"
+      },"description": ""
+  }
+  </script></head>
+  <body data-header-desktop="sticky" data-header-mobile="auto"><script>(window.localStorage?.getItem('theme') ? localStorage.getItem('theme') === 'dark' : ('auto' === 'auto' ? window.matchMedia('(prefers-color-scheme: dark)').matches : 'auto' === 'dark')) && document.body.setAttribute('data-theme', 'dark');</script><div class="wrapper" data-page-style="normal"><header class="desktop animate__faster" id="header-desktop">
+  <div class="header-wrapper">
+    <div class="header-title">
+      <a href="/" title="William"><img loading="lazy" src="/images/wuya-logo.png" alt="William" data-title="William" class="logo" style="background: url(/images/loading.min.svg) no-repeat center;" onload="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}this.dataset.lazyloaded='';" onerror="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}"/><span class="header-title-text">William</span></a><span class="header-subtitle"></span></div>
+    <nav>
+      <ul class="menu"><li class="menu-item">
+              <a
+                class="menu-link"
+                href="/posts/"
+                
+                
+              ><i class="fa-regular fa-newspaper fa-fw fa-sm" aria-hidden="true"></i> 文章</a></li><li class="menu-item">
+              <a
+                class="menu-link"
+                href="/archives/"
+                
+                
+              ><i class="fa-solid fa-archive fa-fw fa-sm" aria-hidden="true"></i> 归档</a></li><li class="menu-item">
+              <a
+                class="menu-link"
+                href="/categories/"
+                
+                
+              ><i class="fa-solid fa-folder-tree fa-fw fa-sm" aria-hidden="true"></i> 分类</a></li><li class="menu-item">
+              <a
+                class="menu-link"
+                href="/tags/"
+                
+                
+              ><i class="fa-solid fa-tags fa-fw fa-sm" aria-hidden="true"></i> 标签</a></li><li class="menu-item">
+              <a
+                class="menu-link"
+                href="/friends/"
+                title="友情链接"
+                
+              ><i class="fa-solid fa-users-viewfinder fa-fw fa-sm fa-fw fa-sm" aria-hidden="true"></i> 友链</a></li><li class="menu-item">
+              <a
+                class="menu-link"
+                href="/about/"
+                
+                
+              ><i class="fa-solid fa-signature fa-fw fa-sm" aria-hidden="true"></i> 关于</a></li><li class="menu-item">
+              <a
+                class="menu-link"
+                href="/calendar/"
+                
+                
+              ><i class="fa-regular fa-calendar fa-fw fa-sm fa-fw fa-sm" aria-hidden="true"></i> 月历</a></li><li class="menu-item delimiter"></li><li class="menu-item search" id="search-desktop">
+            <input type="text" placeholder="搜索文章标题或内容……" id="search-input-desktop">
+            <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-desktop" title="搜索">
+              <i class="fa-solid fa-search fa-fw" aria-hidden="true"></i>
+            </a>
+            <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-desktop" title="清空">
+              <i class="fa-solid fa-times-circle fa-fw" aria-hidden="true"></i>
+            </a>
+            <span class="search-button search-loading" id="search-loading-desktop">
+              <i class="fa-solid fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+            </span>
+          </li><li class="menu-item theme-switch" title="切换主题">
+          <i class="fa-solid fa-adjust fa-fw" aria-hidden="true"></i>
+        </li></ul>
+    </nav>
+  </div>
+</header><header class="mobile animate__faster" id="header-mobile">
+  <div class="header-container">
+    <div class="header-wrapper">
+      <div class="header-title">
+        <a href="/" title="William"><img loading="lazy" src="/images/wuya-logo.png" alt="/images/wuya-logo.png" data-title="/images/wuya-logo.png" class="logo" style="background: url(/images/loading.min.svg) no-repeat center;" onload="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}this.dataset.lazyloaded='';" onerror="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}"/><span class="header-title-text">William</span></a><span class="header-subtitle"></span></div>
+      <div class="menu-toggle" id="menu-toggle-mobile">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+    <nav>
+      <ul class="menu" id="menu-mobile"><li class="search-wrapper">
+            <div class="search mobile" id="search-mobile">
+              <input type="text" placeholder="搜索文章标题或内容……" id="search-input-mobile">
+              <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-mobile" title="搜索">
+                <i class="fa-solid fa-search fa-fw" aria-hidden="true"></i>
+              </a>
+              <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-mobile" title="清空">
+                <i class="fa-solid fa-times-circle fa-fw" aria-hidden="true"></i>
+              </a>
+              <span class="search-button search-loading" id="search-loading-mobile">
+                <i class="fa-solid fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+              </span>
+            </div>
+            <a href="javascript:void(0);" class="search-cancel" id="search-cancel-mobile">
+              取消
+            </a>
+          </li><li
+              class="menu-item"
+            ><a
+                  class="menu-link"
+                  href="/posts/"
+                  
+                  
+                ><i class="fa-regular fa-newspaper fa-fw fa-sm" aria-hidden="true"></i> 文章</a></li><li
+              class="menu-item"
+            ><a
+                  class="menu-link"
+                  href="/archives/"
+                  
+                  
+                ><i class="fa-solid fa-archive fa-fw fa-sm" aria-hidden="true"></i> 归档</a></li><li
+              class="menu-item"
+            ><a
+                  class="menu-link"
+                  href="/categories/"
+                  
+                  
+                ><i class="fa-solid fa-folder-tree fa-fw fa-sm" aria-hidden="true"></i> 分类</a></li><li
+              class="menu-item"
+            ><a
+                  class="menu-link"
+                  href="/tags/"
+                  
+                  
+                ><i class="fa-solid fa-tags fa-fw fa-sm" aria-hidden="true"></i> 标签</a></li><li
+              class="menu-item"
+            ><a
+                  class="menu-link"
+                  href="/friends/"
+                  title="友情链接"
+                  
+                ><i class="fa-solid fa-users-viewfinder fa-fw fa-sm fa-fw fa-sm" aria-hidden="true"></i> 友链</a></li><li
+              class="menu-item"
+            ><a
+                  class="menu-link"
+                  href="/about/"
+                  
+                  
+                ><i class="fa-solid fa-signature fa-fw fa-sm" aria-hidden="true"></i> 关于</a></li><li
+              class="menu-item"
+            ><a
+                  class="menu-link"
+                  href="/calendar/"
+                  
+                  
+                ><i class="fa-regular fa-calendar fa-fw fa-sm fa-fw fa-sm" aria-hidden="true"></i> 月历</a></li><li class="menu-item menu-system">
+          <span class="menu-system-item theme-switch" title="切换主题"><i class="fa-solid fa-adjust fa-fw" aria-hidden="true"></i></span></li>
+      </ul>
+    </nav>
+  </div>
+</header><div class="search-dropdown desktop">
+    <div id="search-dropdown-desktop"></div>
+  </div>
+  <div class="search-dropdown mobile">
+    <div id="search-dropdown-mobile"></div>
+  </div><main class="container"><aside class="aside-collection animate__animated animate__fadeIn animate__faster" aria-label="合集"></aside>
+
+  <article class="page single">
+    <div class="header"><h1 class="single-title animate__animated animate__flipInX"><span>Alacritty stopped accepting keyboard input on X11 due to a wedged fcitx XIM context</span>
+      </h1></div><div class="post-meta">
+      <div class="post-meta-line"><span class="post-author"><span class="author"><img loading="lazy" src="/images/william.jpg" alt="william" data-title="william" class="avatar" style="background: url(/images/loading.min.svg) no-repeat center;" onload="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}this.dataset.lazyloaded='';" onerror="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}"/>&nbsp;william</span></span><span class="post-included-in">&nbsp;收录于 <a href="/categories/linux/" class="post-category" title="分类 - Linux"><i class="fa-regular fa-folder fa-fw" aria-hidden="true"></i> Linux</a></span></div><div class="post-meta-line"><span title="发布于 2026-12-03 17:01:00"><i class="fa-solid fa-calendar-days fa-fw me-1" aria-hidden="true"></i><time datetime="2026-12-03">2026-12-03</time></span>&nbsp;<span title="802 字"><i class="fa-solid fa-pencil-alt fa-fw me-1" aria-hidden="true"></i>约 900 字</span>&nbsp;<span><i class="fa-regular fa-clock fa-fw me-1" aria-hidden="true"></i>预计阅读 4 分钟</span>&nbsp;</div>
+    </div><div class="details toc" id="toc-static" data-kept="false">
+        <div class="details-summary toc-title">
+          <span>目录</span>
+          <span><i class="details-icon fa-solid fa-angle-right" aria-hidden="true"></i></span>
+        </div>
+        <div class="details-content toc-content" id="toc-content-static"><nav id="TableOfContents">
+  <ol>
+    <li>
+      <ol>
+        <li><a href="#problem-1-one-alacritty-window-silently-drops-all-keystrokes">Problem 1: One Alacritty window silently drops all keystrokes</a></li>
+        <li><a href="#solution-1-recover-the-stuck-window-in-place">Solution 1: Recover the stuck window in place</a></li>
+        <li><a href="#solution-2-prevent-the-freeze-permanently">Solution 2: Prevent the freeze permanently</a></li>
+        <li><a href="#problem-2-gotcha-alacritty-disappears-from-the-linux-mint-menu-after-editing-desktop">Problem 2 (Gotcha): Alacritty disappears from the Linux Mint menu after editing <code>.desktop</code></a>
+          <ol>
+            <li><a href="#fix-evict-cinnamons-cmenu-cache-and-reload-the-menu-applet">Fix: Evict Cinnamon&rsquo;s <code>CMenu</code> cache and reload the menu applet</a></li>
+          </ol>
+        </li>
+      </ol>
+    </li>
+  </ol>
+</nav></div>
+      </div><div class="content" id="content"><p>One of my Alacritty windows on Linux Mint (X11/Cinnamon) suddenly stopped accepting keyboard input while holding an active tmux and SSH session. Other Alacritty windows on the same desktop kept working normally.</p>
+<p>The terminal itself was not frozen: the tmux status clock kept ticking, the SSH connection stayed alive, and Alacritty&rsquo;s IPC socket answered immediately. <strong>A wedged <code>fcitx</code> XIM context for that single window was swallowing every X11 <code>KeyPress</code> before it reached Alacritty&rsquo;s keyboard handler.</strong> Restarting <code>fcitx</code> (<code>fcitx -r -d</code>) recovered the window in place without closing it, and launching Alacritty with <code>XMODIFIERS=@im=none</code> prevents the freeze from coming back.</p>
+<h2 id="problem-1-one-alacritty-window-silently-drops-all-keystrokes" class="heading-element">
+  <a href="#problem-1-one-alacritty-window-silently-drops-all-keystrokes" class="heading-mark"></a>Problem 1: One Alacritty window silently drops all keystrokes</h2><p>Before touching the session, I checked each layer in the input path from another terminal:</p>
+<ol>
+<li><strong>Alacritty process &amp; event loop</strong>: <code>alacritty msg --socket /run/user/1000/Alacritty-:0-&lt;pid&gt;.sock get-config</code> returned immediately with exit code <code>0</code>, and the tmux clock inside the window continued updating every second.</li>
+<li><strong>PTY &amp; tmux</strong>: <code>stty -a -F /dev/pts/&lt;N&gt;</code> showed no <code>ixon</code> / Ctrl-S flow-control freeze; <code>tmux list-clients</code> and <code>tmux display-message</code> showed the pane was not dead, not in copy/Vi mode, and not read-only.</li>
+<li><strong>SSH</strong>: <code>ss -tipn</code> showed <code>Recv-Q=0</code>, <code>Send-Q=0</code>, and active keepalive traffic on the TCP socket.</li>
+</ol>
+<p>With tmux and SSH ruled out, the drop had to be inside X11 / <code>winit</code> / IME. Comparing the stuck Alacritty instance against a healthy one exposed the exact point of failure:</p>
+<ul>
+<li>Tracing <code>recvmsg</code> on the stuck Alacritty&rsquo;s X11 socket (<code>strace -e trace=recvmsg -x -p &lt;pid&gt;</code>) showed that X11 <code>KeyPress</code> events <strong>did</strong> arrive at the window, and Alacritty forwarded them to <code>fcitx</code> over <code>_XIM_PROTOCOL</code> <code>ClientMessage</code> events.</li>
+<li>However, <code>fcitx</code> never sent <code>XIM_FORWARD_EVENT</code> back for that window&rsquo;s XIM input context.</li>
+<li>In <code>winit</code> on X11 (<code>winit/src/platform_impl/linux/x11/event_processor.rs</code>), key events are passed through <code>XFilterEvent</code>:</li>
+</ul>
+<div class="highlight" id="id-1"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-rust" data-lang="rust"><span class="line"><span class="cl"><span class="kd">let</span><span class="w"> </span><span class="n">filtered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">forward_to_ime</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">filter_event</span><span class="p">(</span><span class="n">xev</span><span class="p">);</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="k">if</span><span class="w"> </span><span class="n">filtered</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="p">;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span></span></span></code></pre></td></tr></table>
+</div>
+</div><p>When <code>fcitx</code>&rsquo;s XIM state gets wedged for a window, <code>XFilterEvent</code> consumes the <code>KeyPress</code> (<code>True</code>) and <code>fcitx</code> never forwards it back. Setting a breakpoint on Alacritty&rsquo;s keyboard entry point (<code>alacritty/src/input/keyboard.rs:22</code>) and sending a harmless <code>Shift_L</code> key event confirmed it:</p>
+<ul>
+<li>Working Alacritty window: <strong>2 hits</strong> (press + release)</li>
+<li>Stuck Alacritty window: <strong>0 hits</strong></li>
+</ul>
+<p>Because each window has its own XIM input context (<code>XIC</code>), one Alacritty window can freeze completely while other Alacritty windows keep working.</p>
+<h2 id="solution-1-recover-the-stuck-window-in-place" class="heading-element">
+  <a href="#solution-1-recover-the-stuck-window-in-place" class="heading-mark"></a>Solution 1: Recover the stuck window in place</h2><p>Reloading <code>fcitx</code> config alone is <strong>not</strong> enough—<code>fcitx-remote -r</code> keeps the same <code>fcitx</code> process and its wedged XIM context. You need to restart the <code>fcitx</code> daemon so <code>winit</code> tears down the stale XIM connection and creates a fresh one:</p>
+<div class="highlight" id="id-2"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">fcitx -r -d</span></span></code></pre></td></tr></table>
+</div>
+</div><p>After restarting <code>fcitx</code>:</p>
+<ul>
+<li><code>strace</code> immediately showed <code>fcitx</code> returning <code>XIM_FORWARD_EVENT</code> (<code>0x2c</code>) for <code>KeyPress</code> and <code>KeyRelease</code> on the previously stuck window.</li>
+<li>The <code>Shift_L</code> probe hit <code>alacritty/src/input/keyboard.rs:22</code> <strong>2/2 times</strong>, matching the working window.</li>
+<li>No terminal windows, tmux sessions, or SSH connections had to be closed.</li>
+</ul>
+<h2 id="solution-2-prevent-the-freeze-permanently" class="heading-element">
+  <a href="#solution-2-prevent-the-freeze-permanently" class="heading-mark"></a>Solution 2: Prevent the freeze permanently</h2><p>All running Alacritty instances inherited <code>XMODIFIERS=@im=fcitx</code> from the desktop session. If you don&rsquo;t need Chinese/IME input inside Alacritty, disable XIM for Alacritty in <code>~/.local/share/applications/Alacritty.desktop</code>:</p>
+<div class="highlight" id="id-3"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span><span class="lnt">8
+</span><span class="lnt">9
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-ini" data-lang="ini"><span class="line"><span class="cl"><span class="k">[Desktop Entry]</span>
+</span></span><span class="line"><span class="cl"><span class="na">Type</span><span class="o">=</span><span class="s">Application</span>
+</span></span><span class="line"><span class="cl"><span class="na">TryExec</span><span class="o">=</span><span class="s">/home/william/.local/bin/alacritty</span>
+</span></span><span class="line"><span class="cl"><span class="na">Exec</span><span class="o">=</span><span class="s">env XMODIFIERS=@im=none /home/william/.local/bin/alacritty</span>
+</span></span><span class="line"><span class="cl"><span class="na">...</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">[Desktop Action New]</span>
+</span></span><span class="line"><span class="cl"><span class="na">Name</span><span class="o">=</span><span class="s">New Terminal</span>
+</span></span><span class="line"><span class="cl"><span class="na">Exec</span><span class="o">=</span><span class="s">env XMODIFIERS=@im=none /home/william/.local/bin/alacritty</span></span></span></code></pre></td></tr></table>
+</div>
+</div><blockquote>
+<p><strong>Important:</strong> Keep <code>TryExec=</code> set to the plain binary path (<code>/home/william/.local/bin/alacritty</code>), <strong>not</strong> <code>env ...</code>. <code>TryExec</code> checks whether a single executable exists; putting <code>env XMODIFIERS=...</code> there marks the <code>.desktop</code> entry invalid.</p>
+</blockquote>
+<p>Validate the file and update the desktop database:</p>
+<div class="highlight" id="id-4"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">desktop-file-validate ~/.local/share/applications/Alacritty.desktop
+</span></span><span class="line"><span class="cl">update-desktop-database ~/.local/share/applications</span></span></code></pre></td></tr></table>
+</div>
+</div><p>Any new Alacritty window launched from the menu (and any window spawned from it via <code>Ctrl+Shift+Return</code>) will inherit <code>XMODIFIERS=@im=none</code> and bypass <code>fcitx</code> XIM. Existing Alacritty processes keep their old environment until reopened.</p>
+<p><em>(If you do need IME inside Alacritty, keep <code>fcitx -r -d</code> handy as an in-place recovery command, or consider migrating from <code>fcitx4</code> to <code>fcitx5</code>.)</em></p>
+<h2 id="problem-2-gotcha-alacritty-disappears-from-the-linux-mint-menu-after-editing-desktop" class="heading-element">
+  <a href="#problem-2-gotcha-alacritty-disappears-from-the-linux-mint-menu-after-editing-desktop" class="heading-mark"></a>Problem 2 (Gotcha): Alacritty disappears from the Linux Mint menu after editing <code>.desktop</code></h2><p>If <code>Alacritty.desktop</code> is ever saved in an invalid state even briefly (for example, if <code>TryExec=</code> is accidentally changed while editing <code>Exec=</code>), Cinnamon&rsquo;s <code>CMenu</code> library can cache a <code>null</code> <code>app_info</code> entry for that file. Even after you fix the file and run <code>touch</code> + <code>update-desktop-database</code>, searching <code>ala</code> in the Mint system menu will stop matching Alacritty.</p>
+<h3 id="fix-evict-cinnamons-cmenu-cache-and-reload-the-menu-applet" class="heading-element">
+  <a href="#fix-evict-cinnamons-cmenu-cache-and-reload-the-menu-applet" class="heading-mark"></a>Fix: Evict Cinnamon&rsquo;s <code>CMenu</code> cache and reload the menu applet</h3><ol>
+<li>Remove and recreate the <code>.desktop</code> file so Cinnamon&rsquo;s file monitor sees a delete + create event:</li>
+</ol>
+<div class="highlight" id="id-5"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">mv ~/.local/share/applications/Alacritty.desktop /tmp/Alacritty.desktop.tmp
+</span></span><span class="line"><span class="cl">sleep <span class="m">1</span>
+</span></span><span class="line"><span class="cl">cp /tmp/Alacritty.desktop.tmp ~/.local/share/applications/Alacritty.desktop
+</span></span><span class="line"><span class="cl">rm -f /tmp/Alacritty.desktop.tmp
+</span></span><span class="line"><span class="cl">update-desktop-database ~/.local/share/applications</span></span></code></pre></td></tr></table>
+</div>
+</div><ol start="2">
+<li>Reload the Cinnamon menu applet so its search index picks up the refreshed entry:</li>
+</ol>
+<div class="highlight" id="id-6"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">dbus-send --session --dest<span class="o">=</span>org.Cinnamon --type<span class="o">=</span>method_call --print-reply <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  /org/Cinnamon org.Cinnamon.ReloadXlet string:<span class="s1">&#39;menu@cinnamon.org&#39;</span> string:<span class="s1">&#39;APPLET&#39;</span></span></span></code></pre></td></tr></table>
+</div>
+</div><ol start="3">
+<li>Optionally verify directly inside the running Cinnamon session that <code>AppSystem</code> and <code>menu@cinnamon.org</code> both have <code>Alacritty</code>:</li>
+</ol>
+<div class="highlight" id="id-7"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">dbus-send --session --dest<span class="o">=</span>org.Cinnamon --type<span class="o">=</span>method_call --print-reply <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  /org/Cinnamon org.Cinnamon.Eval <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  string:<span class="s1">&#39;(function(){ let s = imports.gi.Cinnamon.AppSystem.get_default(); let a = s.lookup_app(&#34;Alacritty.desktop&#34;); return a ? a.get_app_info().get_commandline() : &#34;NOT_FOUND&#34;; })()&#39;</span></span></span></code></pre></td></tr></table>
+</div>
+</div><p>Expected output:</p>
+<div class="highlight" id="id-8"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">&#34;env XMODIFIERS=@im=none /home/william/.local/bin/alacritty&#34;</span></span></code></pre></td></tr></table>
+</div>
+</div></div><h2 id="see-also">相关内容</h2>
+    <ul><li>
+          <a href="/2026-11-14-ssh-linux-mint-lid-closed/" title="Keep SSH reachable with a closed lid on Linux Mint">Keep SSH reachable with a closed lid on Linux Mint</a></li><li>
+          <a href="/2026-11-25-nvim-insert-mode-cmp-tmux/" title="Neovim froze in Insert mode waiting for tmux list-panes">Neovim froze in Insert mode waiting for tmux list-panes</a></li></ul><div class="post-reward">
+    <div class="comment"></div>
+    <input type="checkbox" class="reward-input" name="reward" id="fi-reward" hidden />
+    <label class="reward-button" for="fi-reward">赞赏</label>
+    <div class="reward-ways" data-mode="static"><div><img loading="lazy" src="/images/reward/alipay.png" alt="william 支付宝" data-title="william 支付宝" style="background: url(/images/loading.min.svg) no-repeat center;" onload="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}this.dataset.lazyloaded='';" onerror="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}"/><span data-animation>支付宝</span>
+          </div><div><img loading="lazy" src="/images/reward/wechat.png" alt="william 微信" data-title="william 微信" style="background: url(/images/loading.min.svg) no-repeat center;" onload="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}this.dataset.lazyloaded='';" onerror="this.title=this.dataset.title;for(const i of ['style', 'data-title','onerror','onload']){this.removeAttribute(i);}"/><span data-animation>微信</span>
+          </div></div>
+  </div><div class="post-footer" id="post-footer">
+  <div class="post-info">
+    <div class="post-info-line">
+      <div class="post-info-mod">
+        <span title="更新于 2026-12-03 17:01:00">更新于 2026-12-03&nbsp;</span>
+      </div></div><div class="post-info-line">
+        <div class="post-info-md"><span><a href="/2026-12-03-alacritty-fcitx-xim-keyboard-freeze/index.md" title="阅读原始文档" class="link-to-markdown">阅读原始文档</a></span></div>
+        <div class="post-info-share">
+          <span><a href="javascript:void(0);" title="分享到 Twitter" data-sharer="twitter" data-url="https://williamlfang.github.io/2026-12-03-alacritty-fcitx-xim-keyboard-freeze/" data-title="Alacritty stopped accepting keyboard input on X11 due to a wedged fcitx XIM context" data-hashtags="Alacritty,fcitx,X11,XIM,Cinnamon,LinuxMint,debugging"><i class="fa-brands fa-twitter fa-fw" aria-hidden="true"></i></a>
+  <a href="javascript:void(0);" title="分享到 Facebook" data-sharer="facebook" data-url="https://williamlfang.github.io/2026-12-03-alacritty-fcitx-xim-keyboard-freeze/" data-hashtag="Alacritty"><i class="fa-brands fa-facebook-square fa-fw" aria-hidden="true"></i></a>
+  <a href="javascript:void(0);" title="分享到 WhatsApp" data-sharer="whatsapp" data-url="https://williamlfang.github.io/2026-12-03-alacritty-fcitx-xim-keyboard-freeze/" data-title="Alacritty stopped accepting keyboard input on X11 due to a wedged fcitx XIM context" data-web><i class="fa-brands fa-whatsapp fa-fw" aria-hidden="true"></i></a>
+  <a href="javascript:void(0);" title="分享到 Reddit" data-sharer="reddit" data-url="https://williamlfang.github.io/2026-12-03-alacritty-fcitx-xim-keyboard-freeze/"><i class="fa-brands fa-reddit fa-fw" aria-hidden="true"></i></a>
+  <a href="javascript:void(0);" title="分享到 微博" data-sharer="weibo" data-url="https://williamlfang.github.io/2026-12-03-alacritty-fcitx-xim-keyboard-freeze/" data-title="Alacritty stopped accepting keyboard input on X11 due to a wedged fcitx XIM context"><i class="fa-brands fa-weibo fa-fw" aria-hidden="true"></i></a>
+  <a href="javascript:void(0);" title="分享到 Evernote" data-sharer="evernote" data-url="https://williamlfang.github.io/2026-12-03-alacritty-fcitx-xim-keyboard-freeze/" data-title="Alacritty stopped accepting keyboard input on X11 due to a wedged fcitx XIM context"><i class="fa-brands fa-evernote fa-fw" aria-hidden="true"></i></a>
+  </span>
+        </div>
+      </div></div>
+
+  <div class="post-info-more">
+    <section class="post-tags"><i class="fa-solid fa-tags fa-fw me-1" aria-hidden="true"></i><a href="/tags/alacritty/" class="post-tag" title="标签 - Alacritty">Alacritty</a><a href="/tags/fcitx/" class="post-tag" title="标签 - Fcitx">Fcitx</a><a href="/tags/x11/" class="post-tag" title="标签 - X11">X11</a><a href="/tags/xim/" class="post-tag" title="标签 - XIM">XIM</a><a href="/tags/cinnamon/" class="post-tag" title="标签 - Cinnamon">Cinnamon</a><a href="/tags/linuxmint/" class="post-tag" title="标签 - LinuxMint">LinuxMint</a><a href="/tags/debugging/" class="post-tag" title="标签 - Debugging">Debugging</a></section>
+    <section>
+      <span><a href="javascript:void(0);" onclick="window.history.back();">返回</a></span>&nbsp;|&nbsp;<span><a href="/">主页</a></span>
+    </section>
+  </div>
+
+  <div class="post-nav"><a href="/2026-11-25-nvim-insert-mode-cmp-tmux/" class="post-nav-item" rel="prev" title="Neovim froze in Insert mode waiting for tmux list-panes"><i class="fa-solid fa-angle-left fa-fw" aria-hidden="true"></i>Neovim froze in Insert mode waiting for tmux list-panes</a></div>
+</div>
+<div id="comments"><div id="giscus">
+          <script
+            src="https://giscus.app/client.js"
+            data-repo="williamlfang/williamlfang.github.io"
+            data-repo-id="R_kgDOLj_4ng"
+            data-category="Announcements"
+            data-category-id="DIC_kwDOLj_4ns4CeKG0"
+            data-mapping="pathname"
+            data-strict="0"
+            
+            data-theme="preferred_color_scheme"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="bottom"
+            data-lang="zh-CN"
+            data-loading="lazy"
+            crossorigin="anonymous"
+            async
+            defer
+          ></script>
+        </div>
+        <noscript>
+          Please enable JavaScript to view the comments powered by <a href="https://giscus.app/" rel="external nofollow noopener noreferrer">giscus</a>.
+        </noscript></div></article>
+
+  <aside class="toc" id="toc-auto" aria-label="目录"><h2 class="toc-title">目录&nbsp;<i class="toc-icon fa-solid fa-angle-down fa-fw" aria-hidden="true"></i></h2>
+      <div class="toc-content" id="toc-content-auto"></div></aside></main><footer class="footer">
+    <div class="footer-container"><div class="footer-line powered">由 <a href="https://gohugo.io/" target="_blank" rel="external nofollow noopener noreferrer" title="Hugo 0.123.8"><img class="hugo-icon" src="/images/hugo.min.svg" alt="Hugo logo" /> Hugo</a> 强力驱动 | 主题 - <a href="https://github.com/hugo-fixit/FixIt" target="_blank" rel="external" title="FixIt v0.3.2"><img class="fixit-icon" src="/images/fixit.min.svg" alt="FixIt logo" /> FixIt</a>
+        </div><div class="footer-line copyright" itemscope itemtype="http://schema.org/CreativeWork"><i class="fa-regular fa-copyright fa-fw" aria-hidden="true"></i>
+            <span itemprop="copyrightYear">2013 - 2026</span><span class="author" itemprop="copyrightHolder">
+              <a href="/">william</a></span><span class="license footer-divider"><a rel="license external nofollow noopener noreferrer" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a></span></div><div class="footer-line statistics"></div><div class="footer-line visitor">
+          <span id="busuanzi_container_site_uv" title='总访客数'><i class="fa-regular fa-user fa-fw" aria-hidden="true"></i>&nbsp;<span id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner fa-spin fa-fw" aria-hidden="true"></i></span></span><span id="busuanzi_container_site_pv" class="footer-divider" title='总访问量'><i class="fa-regular fa-eye fa-fw" aria-hidden="true"></i>&nbsp;<span id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner fa-spin fa-fw" aria-hidden="true"></i></span></span>
+        </div></div>
+  </footer></div><div class="widgets"><div class="fixed-buttons animate__faster d-none"><div class="fixed-button back-to-top" role="button" aria-label="回到顶部"><i class="fa-solid fa-arrow-up fa-fw" aria-hidden="true"></i><span class="variant-numeric">0%</span>
+        </div><div class="fixed-button view-comments d-none" role="button" aria-label="查看评论"><i class="fa-solid fa-comment fa-fw" aria-hidden="true"></i></div></div><div id="mask"></div><div class="reading-progress-bar" style="left: 0;top: 0;"></div><noscript>
+    <div class="noscript-warning">FixIt 主题在启用 JavaScript 的情况下效果最佳。</div>
+  </noscript>
+</div><link rel="stylesheet" href="/lib/lightgallery/css/lightgallery-bundle.min.css"><link rel="stylesheet" href="/lib/cookieconsent/cookieconsent.min.css"><link rel="stylesheet" href="/lib/pace/themes/blue/pace-theme-minimal.css"><script src="/lib/autocomplete/autocomplete.min.js" defer></script><script src="/lib/fuse/fuse.min.js" defer></script><script src="/lib/twemoji/twemoji.min.js" defer></script><script src="/lib/lightgallery/lightgallery.min.js" defer></script><script src="/lib/lightgallery/plugins/thumbnail/lg-thumbnail.min.js" defer></script><script src="/lib/lightgallery/plugins/zoom/lg-zoom.min.js" defer></script><script src="/lib/sharer/sharer.min.js" async defer></script><script src="/lib/cookieconsent/cookieconsent.min.js" defer></script><script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" async defer></script><script src="/lib/pace/pace.min.js" async defer></script><script>window.config={"autoBookmark":true,"code":{"copyTitle":"复制到剪贴板","editLockTitle":"锁定可编辑代码块","editUnLockTitle":"解锁可编辑代码块","editable":true,"maxShownLines":200},"comment":{"enable":true,"expired":false,"giscus":{"darkTheme":"dark","lightTheme":"light"}},"cookieconsent":{"content":{"dismiss":"同意","link":"了解更多","message":"本网站使用 Cookies 来改善您的浏览体验。"},"enable":true,"palette":{"button":{"background":"#f0f0f0"},"popup":{"background":"#1aa3ff"}},"theme":"edgeless"},"enablePWA":true,"lightgallery":true,"search":{"distance":100,"findAllMatches":false,"fuseIndexURL":"/index.json","highlightTag":"em","ignoreFieldNorm":false,"ignoreLocation":false,"isCaseSensitive":false,"location":0,"maxResultLength":10,"minMatchCharLength":2,"noResultsFound":"没有找到结果","snippetLength":50,"threshold":0.3,"type":"fuse","useExtendedSearch":false},"twemoji":true};</script><script src="/js/theme.min.js" defer></script></body>
+</html>
